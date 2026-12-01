@@ -20,7 +20,7 @@
     ],
     "paths": {
       "@/*": ["./src/*"],
-      "@repo/*": ["../../src/*"]
+      "@repo/*": ["../../packages/shared/src/*"]
     }
   },
   "include": [

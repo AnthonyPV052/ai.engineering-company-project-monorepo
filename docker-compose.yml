@@ -120,7 +120,7 @@ services:
     container_name: brasaland-frontend
     volumes:
       - ./uis/website:/app/uis/website
-      - ./src:/app/src
+      - ./packages/shared/src:/app/packages/shared/src
       - /app/uis/website/node_modules
     ports:
       - "3000:3000"

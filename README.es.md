@@ -1,9 +1,9 @@
-# Proyecto de Compañía - Ingeniería de IA — Plantilla para estudiantes
+# Brasaland Digital — Plataforma de Operaciones con Inteligencia Artificial
 
 [![4Geeks Academy](https://img.shields.io/badge/4Geeks-Academy-blue)](https://4geeksacademy.com)
 [![AI Engineering](https://img.shields.io/badge/track-AI%20Engineering-green)](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)
 
-_Plantilla base para proyectos transversales del Programa de Carrera en Ingeniería de IA — 4Geeks Academy._
+_Monorepo del proyecto transversal de Ingeniería de IA — 4Geeks Academy._
 
 _Las instrucciones están [disponibles en inglés](./README.md)._
 
@@ -11,52 +11,68 @@ _Las instrucciones están [disponibles en inglés](./README.md)._
 
 ## Propósito
 
-Este repositorio es la **plantilla de inicio** para los proyectos transversales. Trabajarás con escenarios de empresas reales (Brasaland, TrackFlow, Nexova) construyendo entregables que se corresponden con los hitos del curso (Web, Programación, Backend, Telemetría, RAG, Agentes, Workflows, Tiempo real).
-
-- Crea una plantilla a partir de este repositorio.
-- Reemplaza el `CONTEXT.md` placeholder por el contexto de tu empresa asignada.
-- Usa `skills/` y los `README.md` por carpeta como guía de trabajo.
-
----
-
-## Estado actual de la plantilla
-
-Actualmente el repositorio ofrece una **estructura base de carpetas y documentación**, pero todavía no incluye aplicaciones ejecutables ni scripts globales en la raíz.
-
-- `CONTEXT.md` es un placeholder y debe sustituirse por el contexto de la empresa asignada.
-- No existe todavía un `AGENTS.md` en la raíz.
-- Existe metadata del paquete compartido en `packages/shared/package.json` (`@repo/shared-types`), pero aún no hay runner de workspace en raíz.
+**Brasaland Digital** es la plataforma interna construida para Brasaland, una cadena de 14 restaurantes que opera en Colombia y Florida (EE.UU.). El proyecto transforma una empresa que funcionaba con pedidos por WhatsApp, reportes en papel y hojas de cálculo dispersas en una operación moderna impulsada por agentes de IA, búsqueda semántica (RAG), dashboards en tiempo real y flujos de trabajo automatizados.
 
 ---
 
 ## Estructura del repositorio
 
 ```text
-ai-engineering-company-project-template/
-├── README.md
-├── README.es.md
-├── CONTEXT.md                # Placeholder a reemplazar con el contexto asignado
-├── agents/                   # Patrones/plantillas de agentes y documentación de tools
-├── apps/                     # Aplicaciones del producto (web, APIs, dashboards)
-├── data/                     # raw, process, pipelines, eval
-├── docs/                     # Documentación de proyecto y arquitectura
+brasaland-digital/
+├── README.md                   # Documentación principal (inglés)
+├── README.es.md                # Esta documentación (español)
+├── docker-compose.yml          # Orquestación de servicios
+├── .gitignore                  # Reglas de exclusión Git
+├── .env.example                # Plantilla de variables de entorno
+│
+├── apps/                       # Aplicaciones del producto
+│   ├── supplier-directory-api/ #   API de directorio de proveedores (FastAPI + TinyDB)
+│   └── talent-pipeline-tracker/#   Portal de seguimiento de candidatos (Next.js)
+│
 ├── packages/
-│   └── shared/               # Paquete compartido (@repo/shared-types)
-├── scripts/                  # Convenciones/documentación de scripts
-├── shared/                   # Recursos/convenciones compartidas a nivel repo
-├── skills/                   # Skills reutilizables para agentes
-└── workflows/                # Documentación de automatizaciones/orquestación
+│   └── shared/                 # Tipos, datos de ejemplo y utilidades compartidas
+│
+├── services/                   # Servicios backend
+│   ├── api/                    #   API monolítica FastAPI (incidencias, RAG, agentes, memoria)
+│   └── reporting/              #   Módulo de reportes
+│
+├── uis/                        # Interfaces de usuario
+│   ├── website/                #   Sitio web público + backoffice (Next.js)
+│   └── application/            #   Formularios HTML/CSS estáticos
+│
+├── data/                       # Datos, pipelines y evaluaciones
+├── docs/                       # Documentación técnica y de negocio
+├── agents/                     # Definiciones de agentes de IA
+├── skills/                     # Skills reutilizables (code-review, data-analysis, research)
+├── mcps/                       # Servidores MCP (Model Context Protocol)
+├── workflows/                  # Documentación de automatizaciones
+├── migrations/                 # Migraciones de base de datos (SQL)
+├── scripts/                    # Scripts de utilidad (análisis, seed, E2E)
+├── tests/                      # Suite de pruebas Python
+└── memory-bank/                # Memoria de trabajo del agente de IA
 ```
 
 ---
 
-## Cómo empezar
+## Tecnologías principales
 
-1. **Usa este repositorio como plantilla** y crea tu propio repo de proyecto.
-2. **Clona** tu repositorio (o ábrelo en Codespaces).
-3. **Reemplaza** `CONTEXT.md` con el contexto completo de tu empresa asignada.
-4. **Revisa** los `README.md` de cada carpeta raíz para entender responsabilidades (`apps/`, `data/`, `skills/`, etc.).
-5. **Empieza a implementar** entregables por hito en `apps/`, reutilizando `packages/shared/` y `data/` según corresponda.
+- **Backend:** Python 3.12, FastAPI, PostgreSQL + pgvector, Qdrant, Redis, Celery
+- **Frontend:** Next.js 16, React 19, TypeScript 5, Tailwind CSS 4
+- **IA:** LangChain, RAG semántico, sistema de memoria agente (proponer → aprobar → persistir), gateway de LLMs configurable
+- **Infraestructura:** Docker Compose, Supabase
+
+---
+
+## Documentación
+
+| Documento | Descripción |
+|-----------|-------------|
+| [docs/architecture/](docs/architecture/) | Arquitectura del sistema, diseño de memoria, agentes |
+| [docs/context/](docs/context/) | Briefings de empresa, contexto de pipeline, gestor de incidencias |
+| [docs/decisions/](docs/decisions/) | Registro de decisiones arquitectónicas (ADRs) |
+| [docs/reports/](docs/reports/) | Informes técnicos (caching, auditoría NIST AI RMF) |
+| [docs/setup.md](docs/setup.md) | Guía de configuración del entorno de desarrollo |
+| [docs/deployment.md](docs/deployment.md) | Guía de despliegue a producción |
 
 ---
 

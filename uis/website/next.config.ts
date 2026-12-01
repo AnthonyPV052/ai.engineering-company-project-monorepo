@@ -15,14 +15,15 @@ const nextConfig: NextConfig = {
   // esperando indefinidamente). Deshabilitarla permite que los eventos
   // atraviesen el proxy de rewrites en tiempo real.
   compress: false,
-  // webpack es necesario para resolver @repo/* que apunta a ../../src/
-  // que está fuera del directorio raíz del proyecto. Turbopack no soporta
-  // imports fuera del proyecto (server relative imports not implemented).
+  // webpack es necesario para resolver @repo/* que apunta a
+  // ../../packages/shared/src, fuera del directorio raíz del proyecto Next.js.
+  // Turbopack no soporta imports fuera del proyecto
+  // (server relative imports not implemented).
   webpack: (config) => {
     if (config.resolve?.alias) {
       config.resolve.alias = {
         ...config.resolve.alias,
-        "@repo": path.join(repoRoot, "src"),
+        "@repo": path.join(repoRoot, "packages/shared/src"),
       };
     }
     return config;

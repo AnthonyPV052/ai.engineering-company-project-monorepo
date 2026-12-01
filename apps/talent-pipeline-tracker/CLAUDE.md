@@ -1,1 +1,1 @@
-@AGENTS.md
+@docs/architecture/agents-overview.md

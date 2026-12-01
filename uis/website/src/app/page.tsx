@@ -42,7 +42,7 @@ export default function Home() {
 						</ul>
 						<div className="flex flex-wrap gap-4">
 							<a
-								href="application.html"
+								href="/apply/"
 								className="rounded-full bg-amber-300 px-6 py-3 text-sm font-bold uppercase tracking-wide text-stone-900 transition hover:bg-amber-200"
 								>Enviar aplicación</a
 							>

@@ -244,6 +244,6 @@ export default function FormPage() {
 			</section>
 		</main>
 
-		<script src="validation.js" defer></script>
+		<script src="/apply/validation.js" defer></script>
     </div>)
   }

@@ -8,7 +8,7 @@ COPY uis/website/package.json uis/website/package-lock.json ./
 RUN npm ci
 
 COPY uis/website/ .
-COPY src/ /app/src/
+COPY packages/shared/src/ /app/packages/shared/src/
 COPY uis/start.sh /app/uis/start.sh
 RUN chmod +x /app/uis/start.sh
 
