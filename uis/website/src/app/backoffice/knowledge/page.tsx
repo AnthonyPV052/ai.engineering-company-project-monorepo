@@ -18,21 +18,9 @@
 
 import { FormEvent, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { type ChatBubble, type ChatConnectionState, useChatSocket } from "@/lib/chatSocket";
+import { useI18n } from "@/lib/i18n";
 
 const SESSION_STORAGE_KEY = "brasaland-knowledge-chat-session";
-
-const SUGGESTIONS = [
-  "¿Qué alérgenos tiene la Ensalada Tropical?",
-  "¿Cómo se maneja la merma no explicada?",
-];
-
-const CONNECTION_LABELS: Record<ChatConnectionState, string> = {
-  connecting: "Conectando…",
-  open: "En vivo",
-  reconnecting: "Reconectando…",
-  closed: "Desconectado",
-  unauthorized: "Sesión caducada",
-};
 
 const CONNECTION_STYLES: Record<ChatConnectionState, { dot: string; text: string }> = {
   connecting: { dot: "bg-amber-300", text: "text-amber-200" },
@@ -49,20 +37,20 @@ function createSessionId(): string {
   return `knowledge-${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
-function StatusBadge({ message }: { message: ChatBubble }) {
+function StatusBadge({ message, t }: { message: ChatBubble; t: (key: string) => string }) {
   if (message.role !== "assistant") return null;
   if (message.status === "interrupted") {
     return (
       <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-[11px] font-semibold text-amber-200">
         <span className="h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true" />
-        Interrumpida · respuesta parcial
+        {t("knowledge.interrupted")}
       </span>
     );
   }
   if (message.status === "failed") {
     return (
       <span className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-rose-400/40 bg-rose-400/10 px-2 py-0.5 text-[11px] font-semibold text-rose-200">
-        Error de generación
+        {t("knowledge.generationError")}
       </span>
     );
   }
@@ -70,7 +58,22 @@ function StatusBadge({ message }: { message: ChatBubble }) {
 }
 
 export default function KnowledgePage() {
+  const { t } = useI18n();
   const [question, setQuestion] = useState("");
+
+  const CONNECTION_LABELS: Record<ChatConnectionState, string> = {
+    connecting: t("knowledge.connection.connecting"),
+    open: t("knowledge.connection.open"),
+    reconnecting: t("knowledge.connection.reconnecting"),
+    closed: t("knowledge.connection.closed"),
+    unauthorized: t("knowledge.connection.unauthorized"),
+  };
+
+  const SUGGESTIONS = [
+    t("knowledge.suggestion1"),
+    t("knowledge.suggestion2"),
+  ];
+
   // El `session_id` (= `thread_id` de LangGraph) vive en sessionStorage, así que
   // se resuelve antes del primer render del cliente: la reconexión y el refresco
   // reutilizan el mismo hilo en lugar de abrir una conversación vacía.
@@ -146,11 +149,10 @@ export default function KnowledgePage() {
         />
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.22em] text-violet-200">Conocimiento Brasaland</p>
-            <h1 className="mt-3 text-3xl font-black text-white sm:text-4xl">Asistente de conocimiento</h1>
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-violet-200">{t("knowledge.heroBadge")}</p>
+            <h1 className="mt-3 text-3xl font-black text-white sm:text-4xl">{t("knowledge.heroTitle")}</h1>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200">
-              Pregunta sobre operaciones y continúa la conversación: el asistente conserva el contexto de este chat y
-              responde en streaming. Puedes interrumpirle en cualquier momento.
+              {t("knowledge.heroDescription")}
             </p>
           </div>
           <button
@@ -168,7 +170,7 @@ export default function KnowledgePage() {
             >
               <path d="M12 5v14M5 12h14" strokeLinecap="round" />
             </svg>
-            Nueva conversación
+            {t("knowledge.newConversation")}
           </button>
         </div>
       </section>
@@ -190,8 +192,8 @@ export default function KnowledgePage() {
               </svg>
             </span>
             <div>
-              <p className="text-sm font-bold text-white">Chat de operaciones</p>
-              <p className="text-xs text-slate-400">Documentación interna y memorias confirmadas</p>
+              <p className="text-sm font-bold text-white">{t("knowledge.chatTitle")}</p>
+              <p className="text-xs text-slate-400">{t("knowledge.chatSubtitle")}</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
@@ -199,7 +201,7 @@ export default function KnowledgePage() {
               <button
                 type="button"
                 onClick={interrupt}
-                aria-label="Interrumpir la respuesta en curso"
+                aria-label={t("knowledge.interruptLabel")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300/40 bg-amber-300/10 px-2.5 py-1.5 text-xs font-bold text-amber-100 transition hover:border-amber-200/70 hover:bg-amber-300/20"
               >
                 <svg
@@ -212,7 +214,7 @@ export default function KnowledgePage() {
                 >
                   <rect x="7" y="7" width="10" height="10" rx="1.5" />
                 </svg>
-                Interrumpir
+                {t("knowledge.interrupt")}
               </button>
             )}
             <span
@@ -228,7 +230,7 @@ export default function KnowledgePage() {
 
         <div
           aria-live="polite"
-          aria-label="Conversación"
+          aria-label={t("knowledge.conversationLabel")}
           className="flex-1 space-y-6 overflow-y-auto px-4 py-6 sm:px-6"
         >
           {messages.length === 0 ? (
@@ -249,10 +251,9 @@ export default function KnowledgePage() {
                   <path d="M8 8h8M8 12h5" strokeLinecap="round" />
                 </svg>
               </span>
-              <h2 className="mt-5 text-lg font-bold text-white">¿En qué te puedo ayudar?</h2>
+              <h2 className="mt-5 text-lg font-bold text-white">{t("knowledge.emptyTitle")}</h2>
               <p className="mt-2 max-w-md text-sm leading-6 text-slate-400">
-                Consulta procedimientos, alérgenos, proveedores o fidelización. Puedes hacer preguntas de seguimiento sin
-                perder el hilo.
+                {t("knowledge.emptyDescription")}
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 {SUGGESTIONS.map((suggestion) => (
@@ -275,7 +276,7 @@ export default function KnowledgePage() {
               >
                 {message.role === "assistant" && (
                   <span
-                    aria-label="Asistente"
+                    aria-label={t("knowledge.assistant")}
                     className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-300/20 bg-cyan-300/10 text-cyan-200"
                   >
                     <svg
@@ -310,14 +311,14 @@ export default function KnowledgePage() {
                       />
                     )}
                   </p>
-                  <StatusBadge message={message} />
+                  <StatusBadge message={message} t={t} />
                 </div>
                 {message.role === "user" && (
                   <span
-                    aria-label="Tú"
+                    aria-label={t("knowledge.you")}
                     className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-orange-200/20 bg-orange-200/10 text-[10px] font-black text-orange-100"
                   >
-                    TÚ
+                    {t("knowledge.you")}
                   </span>
                 )}
               </article>
@@ -325,19 +326,19 @@ export default function KnowledgePage() {
           )}
 
           {isGenerating && lastMessage?.role === "user" && (
-            <div className="flex items-start gap-3" role="status" aria-label="El asistente está respondiendo">
+            <div className="flex items-start gap-3" role="status" aria-label={t("knowledge.generating")}>
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-cyan-300/20 bg-cyan-300/10">
                 <span className="h-2 w-2 animate-pulse rounded-full bg-cyan-200" />
               </span>
               <div className="rounded-2xl rounded-bl-md border border-slate-700 bg-slate-950/80 px-4 py-3 text-sm text-slate-400">
-                Buscando en la documentación y preparando la respuesta…
+                {t("knowledge.generating")}
               </div>
             </div>
           )}
 
           {connectionState === "reconnecting" && (
             <p role="status" className="text-center text-xs text-amber-200/80">
-              Conexión perdida. Reintentando con el mismo hilo de conversación…
+              {t("knowledge.reconnecting")}
             </p>
           )}
 
@@ -350,21 +351,21 @@ export default function KnowledgePage() {
             className="mx-4 mb-3 flex items-start justify-between gap-3 rounded-xl border border-rose-400/40 bg-rose-950/30 p-3 text-sm text-rose-100 sm:mx-6"
           >
             <span>
-              <span className="font-bold">Error de conexión:</span> {error}
+              <span className="font-bold">{t("knowledge.connectionError")}:</span> {error}
             </span>
             <button
               type="button"
               onClick={() => (connectionState === "open" ? clearError() : reconnectNow())}
               className="shrink-0 rounded-lg border border-rose-300/40 px-2 py-1 text-xs font-bold text-rose-100 hover:bg-rose-300/10"
             >
-              {connectionState === "open" ? "Descartar" : "Reconectar"}
+              {connectionState === "open" ? t("knowledge.errorDismiss") : t("knowledge.reconnect")}
             </button>
           </div>
         )}
 
         <form onSubmit={submit} className="border-t border-slate-700/80 bg-slate-900/95 p-4 sm:p-5">
           <label htmlFor="knowledge-question" className="sr-only">
-            Escribe tu mensaje
+            {t("knowledge.formLabel")}
           </label>
           <div className="flex items-end gap-3 rounded-2xl border border-slate-600 bg-slate-950 p-2 transition focus-within:border-violet-300/70">
             <textarea
@@ -375,8 +376,8 @@ export default function KnowledgePage() {
               onKeyDown={handleComposerKeyDown}
               placeholder={
                 isGenerating
-                  ? "Escribe para interrumpir y preguntar otra cosa…"
-                  : "Escribe tu pregunta… (Enter envía, Shift+Enter nueva línea)"
+                  ? t("knowledge.placeholderInterrupt")
+                  : t("knowledge.placeholder")
               }
               rows={2}
               className="max-h-40 min-h-12 flex-1 resize-y bg-transparent px-2 py-2 text-sm leading-6 text-slate-100 outline-none placeholder:text-slate-500"
@@ -384,7 +385,7 @@ export default function KnowledgePage() {
             <button
               type="submit"
               disabled={!question.trim() || !canSend}
-              aria-label={isGenerating ? "Interrumpir y enviar" : "Enviar mensaje"}
+              aria-label={isGenerating ? t("knowledge.submitInterrupt") : t("knowledge.submit")}
               className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${
                 isGenerating
                   ? "bg-amber-300 text-slate-950 hover:bg-amber-200 focus-visible:outline-amber-200"
@@ -417,8 +418,7 @@ export default function KnowledgePage() {
             </button>
           </div>
           <p className="mt-2 text-center text-[11px] text-slate-500">
-            Enviar mientras el asistente responde interrumpe la respuesta en curso; el texto parcial se conserva marcado
-            como interrumpido.
+            {t("knowledge.footer")}
           </p>
         </form>
       </section>

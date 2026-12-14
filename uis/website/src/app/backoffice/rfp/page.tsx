@@ -13,6 +13,7 @@ import {
   type RfpTicketCreatedEvent,
   type RfpNotificationItem,
 } from "@/lib/sseRfp";
+import { useI18n } from "@/lib/i18n";
 import RFPDetailPanel from "./RFPDetailPanel";
 
 /* Usamos /api para que Next.js rewrites (next.config.ts) enruten al backend.
@@ -90,17 +91,6 @@ interface TicketDetail {
 // Helpers
 // ---------------------------------------------------------------------------
 
-const STATUS_LABELS: Record<TicketStatus, string> = {
-  analizando: "Analizando",
-  descartado: "Descartado",
-  analisis_completo: "Análisis Completo",
-  generando_borrador: "Generando Borrador",
-  en_evaluacion: "En Evaluación",
-  needs_human_review: "Requiere Revisión",
-  esperando_aprobacion: "Esperando Aprobación",
-  terminado: "Terminado",
-};
-
 const STATUS_TONES: Record<TicketStatus, string> = {
   analizando: "bg-amber-300/10 text-amber-100 border-amber-300/40",
   descartado: "bg-slate-300/10 text-slate-200 border-slate-400/40",
@@ -130,7 +120,7 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 
   if (response.status === 401) {
     clearToken();
-    throw new Error("Tu sesión ha caducado. Vuelve a iniciar sesión.");
+    throw new Error("rfp.sessionExpired");
   }
 
   if (!response.ok) {
@@ -147,8 +137,19 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-function StatusBadge({ status }: { status: TicketStatus | string }) {
-  const label = STATUS_LABELS[status as TicketStatus] ?? status;
+function StatusBadge({ status, t }: { status: TicketStatus | string; t: (key: string) => string }) {
+  const statusToKey: Record<string, string> = {
+    analizando: "rfp.status.analizando",
+    descartado: "rfp.status.descartado",
+    analisis_completo: "rfp.status.analisisCompleto",
+    generando_borrador: "rfp.status.generandoBorrador",
+    en_evaluacion: "rfp.status.enEvaluacion",
+    needs_human_review: "rfp.status.needsHumanReview",
+    esperando_aprobacion: "rfp.status.esperandoAprobacion",
+    terminado: "rfp.status.terminado",
+  };
+  const key = statusToKey[status as TicketStatus];
+  const label = key ? t(key) : status;
   const tone = STATUS_TONES[status as TicketStatus] ?? "bg-slate-300/10 text-slate-200 border-slate-400/40";
   return (
     <span
@@ -163,16 +164,18 @@ function StatusBadge({ status }: { status: TicketStatus | string }) {
 // Real-time (SSE) helpers
 // ---------------------------------------------------------------------------
 
-function formatRfpTimestamp(epochMs: number): string {
-  return new Date(epochMs).toLocaleString("es-CO");
+function formatRfpTimestamp(epochMs: number, locale: string): string {
+  return new Date(epochMs).toLocaleString(locale);
 }
 
 function ConnectionStateBadge({
   state,
   reconnectAttempts,
+  t,
 }: {
   state: "connecting" | "connected" | "reconnecting" | "closed";
   reconnectAttempts: number;
+  t: (key: string) => string;
 }) {
   const base =
     "inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold";
@@ -183,7 +186,7 @@ function ConnectionStateBadge({
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
         </span>
-        En vivo
+        {t("rfp.connection.connected")}
       </span>
     );
   }
@@ -194,20 +197,20 @@ function ConnectionStateBadge({
           <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
           <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
         </svg>
-        Reconectando{reconnectAttempts > 0 ? ` (intento ${reconnectAttempts})` : ""}
+        {t("rfp.connection.reconnecting")}{reconnectAttempts > 0 ? ` (${reconnectAttempts})` : ""}
       </span>
     );
   }
   if (state === "connecting") {
     return (
       <span className={`${base} border-slate-500/40 bg-slate-500/10 text-slate-200`}>
-        Conectando…
+        {t("rfp.connection.connecting")}
       </span>
     );
   }
   return (
     <span className={`${base} border-rose-300/40 bg-rose-300/10 text-rose-100`}>
-      Sin conexión en tiempo real
+      {t("rfp.connection.closed")}
     </span>
   );
 }
@@ -217,11 +220,15 @@ function RealTimeNotificationBanner({
   onViewTicket,
   onDismiss,
   onRestart,
+  t,
+  locale,
 }: {
   notifications: RfpNotificationItem[];
   onViewTicket: (ticketId: string) => void;
   onDismiss: () => void;
   onRestart: () => void;
+  t: (key: string) => string;
+  locale: string;
 }) {
   if (notifications.length === 0) return null;
 
@@ -235,10 +242,10 @@ function RealTimeNotificationBanner({
             aria-hidden="true"
           />
           <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-amber-200">
-            Llegada de RFP en tiempo real
+            {t("rfp.notification.title")}
           </h2>
           <span className="rounded-full border border-amber-300/40 bg-amber-300/10 px-2 py-0.5 text-xs font-bold text-amber-100">
-            {total} {total === 1 ? "nuevo" : "nuevos"}
+            {total} {t("rfp.notification.new")}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -247,14 +254,14 @@ function RealTimeNotificationBanner({
             onClick={onDismiss}
             className="rounded-md border border-slate-600 bg-slate-800/70 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
           >
-            Descartar avisos
+            {t("rfp.notification.dismiss")}
           </button>
           <button
             type="button"
             onClick={onRestart}
             className="rounded-md border border-slate-600 bg-slate-800/70 px-2.5 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
           >
-            Reconectar
+            {t("rfp.notification.reconnect")}
           </button>
         </div>
       </div>
@@ -267,23 +274,23 @@ function RealTimeNotificationBanner({
           >
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold text-amber-50">
-                {n.client_name ?? "Cliente sin identificar"}
+                {n.client_name ?? t("rfp.notification.unknownClient")}
               </p>
               <p className="text-xs text-slate-400">
-                {n.service_type ?? "Servicio sin clasificar"} ·{" "}
-                {formatRfpTimestamp(n.received_at)}
+                {n.service_type ?? t("rfp.notification.unknownService")} ·{" "}
+                {formatRfpTimestamp(n.received_at, locale)}
               </p>
             </div>
             <span className="font-mono text-xs text-slate-400">
               {n.ticket_id.slice(0, 8)}…
             </span>
-            <StatusBadge status={n.status} />
+            <StatusBadge status={n.status} t={t} />
             <button
               type="button"
               onClick={() => onViewTicket(n.ticket_id)}
               className="rounded-md bg-amber-500 px-3 py-1 text-xs font-semibold text-slate-950 transition hover:bg-amber-400"
             >
-              Ver detalle
+              {t("rfp.viewTicket")}
             </button>
           </li>
         ))}
@@ -296,6 +303,7 @@ function RealTimeNotificationBanner({
 // ---------------------------------------------------------------------------
 
 export default function RFPPage() {
+  const { t, locale } = useI18n();
   const [tickets, setTickets] = useState<TicketListItem[]>([]);
   const [selectedTicket, setSelectedTicket] = useState<TicketDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -318,11 +326,12 @@ export default function RFPPage() {
       knownTicketIds.current = ids;
       setError(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Error al cargar tickets");
+      const msg = caught instanceof Error ? caught.message : t("rfp.errorLoading");
+      setError(msg === "rfp.sessionExpired" ? t("rfp.sessionExpired") : msg);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   // ---------------------------------------------------------------------------
   // Real-time: consume GET /api/rfp/events/stream vía fetch + ReadableStream.
@@ -386,7 +395,7 @@ export default function RFPPage() {
     const file = formData.get("file") as File;
 
     if (!file || !file.name.toLowerCase().endsWith(".pdf")) {
-      setError("Selecciona un archivo PDF.");
+      setError(t("rfp.noPdfError"));
       return;
     }
 
@@ -412,7 +421,7 @@ export default function RFPPage() {
 
       if (response.status === 401) {
         clearToken();
-        throw new Error("Tu sesión ha caducado. Vuelve a iniciar sesión.");
+        throw new Error(t("rfp.sessionExpired"));
       }
 
       if (!response.ok) {
@@ -427,11 +436,11 @@ export default function RFPPage() {
         status: string;
         message: string;
       };
-      setUploadMessage(`Ticket creado: ${result.ticket_id}`);
+      setUploadMessage(`${t("rfp.uploadSuccess")} ${result.ticket_id}`);
       (event.target as HTMLFormElement).reset();
       await fetchTickets();
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Error al subir archivo");
+      setError(caught instanceof Error ? caught.message : t("rfp.errorLoading"));
     } finally {
       setUploading(false);
     }
@@ -444,7 +453,7 @@ export default function RFPPage() {
       setSelectedTicket(detail);
       setError(null);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Error al cargar ticket");
+      setError(caught instanceof Error ? caught.message : t("rfp.errorLoading"));
     }
   };
 
@@ -456,22 +465,22 @@ export default function RFPPage() {
         <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-amber-400/20 blur-3xl" aria-hidden="true" />
         <div className="relative z-10 space-y-4">
           <p className="inline-flex rounded-full border border-orange-200/40 bg-orange-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-100">
-            Recepción de RFPs
+            {t("rfp.heroBadge")}
           </p>
           <h1 className="text-3xl font-black leading-tight text-white sm:text-4xl">
-            Recepción y Análisis de Solicitudes de Propuesta
+            {t("rfp.heroTitle")}
           </h1>
           <p className="max-w-2xl text-base text-slate-200">
-            Sube una RFP en PDF para que el sistema la clasifique, extraiga metadatos
-            y la distribuya a los departamentos correspondientes para su análisis.
+            {t("rfp.heroDescription")}
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <ConnectionStateBadge
               state={connectionState}
               reconnectAttempts={reconnectAttempts}
+              t={t}
             />
             <span className="text-xs text-slate-300">
-              Los nuevos tickets aparecen en tiempo real, sin recargar la página.
+              {t("rfp.realtimeLabel")}
             </span>
           </div>
         </div>
@@ -483,15 +492,17 @@ export default function RFPPage() {
         onViewTicket={(id) => void onViewTicket(id)}
         onDismiss={clearNotifications}
         onRestart={restart}
+        t={t}
+        locale={locale}
       />
 
       {/* Upload Form */}
       <section className="rounded-2xl border border-orange-300/25 bg-slate-900 p-6">
-        <h2 className="mb-4 text-lg font-bold text-white">Subir nueva RFP</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{t("rfp.uploadTitle")}</h2>
         <form onSubmit={onUpload} className="flex items-end gap-4">
           <div className="flex-1">
             <label htmlFor="rfp-file" className="mb-1 block text-sm font-medium text-slate-300">
-              Archivo PDF
+              {t("rfp.pdfLabel")}
             </label>
             <input
               id="rfp-file"
@@ -513,10 +524,10 @@ export default function RFPPage() {
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
-                Subiendo…
+                {t("rfp.uploading")}
               </>
             ) : (
-              "Subir RFP"
+              t("rfp.uploadTitle")
             )}
           </button>
         </form>
@@ -530,28 +541,28 @@ export default function RFPPage() {
 
       {/* Ticket List */}
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-        <h2 className="mb-4 text-lg font-bold text-white">Tickets de RFP</h2>
+        <h2 className="mb-4 text-lg font-bold text-white">{t("rfp.ticketsTitle")}</h2>
 
         {loading ? (
           <div className="flex items-center justify-center py-12 text-sm text-slate-400">
-            Cargando tickets…
+            {t("rfp.ticketListLoading")}
           </div>
         ) : tickets.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-600 py-12 text-center text-sm text-slate-400">
-            No hay tickets de RFP todavía. Sube un PDF para comenzar.
+            {t("rfp.noTickets")}
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-700 text-xs uppercase tracking-wider text-slate-400">
-                  <th className="pb-3 pr-4 font-semibold">Ticket</th>
-                  <th className="pb-3 pr-4 font-semibold">Cliente</th>
-                  <th className="pb-3 pr-4 font-semibold">Servicio</th>
-                  <th className="pb-3 pr-4 font-semibold">Deptos.</th>
-                  <th className="pb-3 pr-4 font-semibold">Estado</th>
-                  <th className="pb-3 pr-4 font-semibold">Creado</th>
-                  <th className="pb-3 font-semibold">Acción</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.ticket")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.client")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.service")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.departments")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.status")}</th>
+                  <th className="pb-3 pr-4 font-semibold">{t("rfp.table.created")}</th>
+                  <th className="pb-3 font-semibold">{t("rfp.table.action")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -570,11 +581,11 @@ export default function RFPPage() {
                       {ticket.departments_count ?? "—"}
                     </td>
                     <td className="py-3 pr-4">
-                      <StatusBadge status={ticket.status} />
+                      <StatusBadge status={ticket.status} t={t} />
                     </td>
                     <td className="py-3 pr-4 text-xs text-slate-400">
                       {ticket.created_at
-                        ? new Date(ticket.created_at).toLocaleString("es-CO")
+                        ? new Date(ticket.created_at).toLocaleString(locale)
                         : "—"}
                     </td>
                     <td className="py-3">
@@ -583,7 +594,7 @@ export default function RFPPage() {
                         onClick={() => onViewTicket(ticket.ticket_id)}
                         className="rounded-md bg-slate-700 px-3 py-1 text-xs font-semibold text-slate-200 transition hover:bg-slate-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
                       >
-                        Ver detalle
+                        {t("rfp.viewDetail")}
                       </button>
                     </td>
                   </tr>

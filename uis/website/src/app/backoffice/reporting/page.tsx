@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { API_BASE, getStoredToken } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 /* ========================================================================
    Tipos específicos del dominio "Reporte Semanal de Costo y Merma por Local"
@@ -57,10 +58,10 @@ function formatRatio(value: number): string {
   return `${(value * 100).toFixed(2)}%`;
 }
 
-function formatDate(iso: string): string {
+function formatDate(iso: string, locale: string): string {
   try {
     const d = new Date(iso);
-    return d.toLocaleDateString("es-CO", { year: "numeric", month: "short", day: "numeric" });
+    return d.toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
   } catch {
     return iso;
   }
@@ -131,26 +132,26 @@ function KpiCard({
    Componente: Tabla de locales
    ======================================================================== */
 
-function LocationsTable({ locations }: { locations: LocationKpi[] }) {
+function LocationsTable({ locations, t }: { locations: LocationKpi[]; t: (key: string) => string }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-700/50">
       <table className="w-full text-left text-sm">
         <thead className="border-b border-slate-700 bg-slate-800/50">
           <tr>
-            <th className="px-4 py-3 font-semibold text-slate-300">Local</th>
-            <th className="px-4 py-3 font-semibold text-slate-300">País</th>
-            <th className="px-4 py-3 text-right font-semibold text-slate-300">Costo de compra</th>
-            <th className="px-4 py-3 text-right font-semibold text-slate-300">Costo de merma</th>
-            <th className="px-4 py-3 text-right font-semibold text-slate-300">Ratio de merma</th>
-            <th className="px-4 py-3 text-right font-semibold text-slate-300">Quiebres de stock</th>
-            <th className="px-4 py-3 text-right font-semibold text-slate-300">Alertas de precio</th>
+            <th className="px-4 py-3 font-semibold text-slate-300">{t("reporting.table.location")}</th>
+            <th className="px-4 py-3 font-semibold text-slate-300">{t("reporting.table.country")}</th>
+            <th className="px-4 py-3 text-right font-semibold text-slate-300">{t("reporting.table.purchaseCost")}</th>
+            <th className="px-4 py-3 text-right font-semibold text-slate-300">{t("reporting.table.wasteCost")}</th>
+            <th className="px-4 py-3 text-right font-semibold text-slate-300">{t("reporting.table.wasteRatio")}</th>
+            <th className="px-4 py-3 text-right font-semibold text-slate-300">{t("reporting.table.stockouts")}</th>
+            <th className="px-4 py-3 text-right font-semibold text-slate-300">{t("reporting.table.priceAlerts")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-700/50">
           {locations.map((loc) => (
             <tr key={loc.location_id} className="transition hover:bg-slate-800/40">
               <td className="px-4 py-3 font-medium text-white">{locationLabel(loc.location_id)}</td>
-              <td className="px-4 py-3 text-slate-300">{loc.country === "CO" ? "🇨🇴 Colombia" : "🇺🇸 USA"}</td>
+              <td className="px-4 py-3 text-slate-300">{loc.country === "CO" ? "🇨🇴 " + t("suppliers.colombia") : "🇺🇸 " + t("suppliers.usa")}</td>
               <td className="px-4 py-3 text-right font-mono text-slate-200">
                 {formatCost(loc.total_purchase_cost, loc.currency)}
               </td>
@@ -179,6 +180,7 @@ function LocationsTable({ locations }: { locations: LocationKpi[] }) {
    ======================================================================== */
 
 export default function ReportingDashboardPage() {
+  const { t, locale } = useI18n();
   const [report, setReport] = useState<WeeklyReport | null>(null);
   const [pipelineRun, setPipelineRun] = useState<PipelineRun | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +192,7 @@ export default function ReportingDashboardPage() {
 
     const token = getStoredToken();
     if (!token) {
-      setError("No hay sesión activa. Inicia sesión para ver el reporte.");
+      setError(t("reporting.noSession"));
       setLoading(false);
       return;
     }
@@ -225,7 +227,7 @@ export default function ReportingDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     fetchData();
@@ -235,7 +237,7 @@ export default function ReportingDashboardPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-20 text-sm text-slate-400">
-        Cargando reporte semanal de costo y merma…
+        {t("reporting.loading")}
       </div>
     );
   }
@@ -245,13 +247,13 @@ export default function ReportingDashboardPage() {
     return (
       <div className="space-y-4">
         <div className="rounded-xl border border-red-400/30 bg-red-950/20 p-6 text-sm text-red-300">
-          Error al cargar el reporte: {error}
+          {t("reporting.error")} {error}
         </div>
         <button
           onClick={fetchData}
           className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 transition hover:border-orange-300 hover:text-orange-200"
         >
-          Reintentar
+          {t("reporting.retry")}
         </button>
       </div>
     );
@@ -261,7 +263,7 @@ export default function ReportingDashboardPage() {
   if (!report || !report.locations || report.locations.length === 0) {
     return (
       <div className="rounded-xl border border-yellow-400/30 bg-yellow-950/20 p-6 text-sm text-yellow-300">
-        No hay datos disponibles. Ejecuta el pipeline desde CLI o desde{" "}
+        {t("reporting.noData")}{" "}
         <code className="text-yellow-100">POST /reporting/pipeline-runs</code>.
       </div>
     );
@@ -281,25 +283,25 @@ export default function ReportingDashboardPage() {
       {/* ── Encabezado ─────────────────────────────────────────────── */}
       <div>
         <p className="inline-flex rounded-full border border-orange-200/40 bg-orange-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-orange-100">
-          Desempeño de negocio — Costo y Merma
+          {t("reporting.heroBadge")}
         </p>
-        <h1 className="mt-3 text-3xl font-black text-white">Reporte Semanal de Costo y Merma por Local</h1>
+        <h1 className="mt-3 text-3xl font-black text-white">{t("reporting.heroTitle")}</h1>
         <p className="mt-1 text-sm text-slate-400">
-          Semana que comienza:{" "}
-          <span className="font-mono text-orange-300">{formatDate(report.week_start)}</span>
+          {t("reporting.weekStarting")}{" "}
+          <span className="font-mono text-orange-300">{formatDate(report.week_start, locale)}</span>
           {" · "}
-          <span className="text-slate-500">{report.locations.length} locales reportados</span>
+          <span className="text-slate-500">{report.locations.length} {t("reporting.locationsReported")}</span>
         </p>
         {pipelineRun && (
           <p className="mt-0.5 text-xs text-slate-500">
-            Pipeline:{" "}
+            {t("reporting.pipeline")}{" "}
             <span className={pipelineRun.status === "completed" ? "text-emerald-400" : "text-red-400"}>
               {pipelineRun.status}
             </span>
             {" · "}
-            {pipelineRun.finished_at && `Actualizado: ${formatDate(pipelineRun.finished_at)}`}
+            {pipelineRun.finished_at && `${t("reporting.updated")} ${formatDate(pipelineRun.finished_at, locale)}`}
             {" · "}
-            {pipelineRun.rows_upserted} filas upserted
+            {pipelineRun.rows_upserted} {t("reporting.rowsUpserted")}
           </p>
         )}
       </div>
@@ -309,47 +311,46 @@ export default function ReportingDashboardPage() {
       {/* ── Tarjetas de resumen: KPIs globales ─────────────────────── */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <KpiCard
-          title="Costo de compra por local"
+          title={t("reporting.kpi.purchaseCost")}
           value={formatCost(totalPurchase, "COP")}
           subtitle={`${copLocations.length} locales COP + ${usdLocations.length} locales USD`}
           color="orange"
         />
         <KpiCard
-          title="Costo de merma por local"
+          title={t("reporting.kpi.wasteCost")}
           value={formatCost(totalWaste, "COP")}
-          subtitle={`${((totalWaste / (totalPurchase || 1)) * 100).toFixed(2)}% del costo de compra`}
+          subtitle={`${((totalWaste / (totalPurchase || 1)) * 100).toFixed(2)}% ${t("reporting.kpi.ofPurchaseCost")}`}
           color="red"
         />
         <KpiCard
-          title="Ratio de merma"
+          title={t("reporting.kpi.wasteRatio")}
           value={formatRatio(avgWasteRatio)}
-          subtitle="Promedio ponderado entre todos los locales"
+          subtitle={t("reporting.kpi.wasteRatioSubtitle")}
           color="cyan"
         />
         <KpiCard
-          title="Frecuencia de quiebre de stock"
+          title={t("reporting.kpi.stockoutFrequency")}
           value={String(totalStockouts)}
-          subtitle={`${report.locations.filter((l) => l.stockout_events_count > 0).length} locales afectados`}
+          subtitle={`${report.locations.filter((l) => l.stockout_events_count > 0).length} ${t("reporting.kpi.locationsAffected")}`}
           color="amber"
         />
         <KpiCard
-          title="Frecuencia de alertas de precio"
+          title={t("reporting.kpi.priceAlertFrequency")}
           value={String(totalPriceAlerts)}
-          subtitle={`${report.locations.filter((l) => l.price_alert_events_count > 0).length} locales afectados`}
+          subtitle={`${report.locations.filter((l) => l.price_alert_events_count > 0).length} ${t("reporting.kpi.locationsAffected")}`}
           color="rose"
         />
       </div>
 
       {/* ── Tabla detallada por local ──────────────────────────────── */}
       <section>
-        <h2 className="mb-4 text-xl font-bold text-white">Detalle por local</h2>
-        <LocationsTable locations={report.locations} />
+        <h2 className="mb-4 text-xl font-bold text-white">{t("reporting.detailByLocation")}</h2>
+        <LocationsTable locations={report.locations} t={t} />
       </section>
 
       {/* ── Nota sobre monedas ──────────────────────────────────────── */}
       <footer className="rounded-lg border border-slate-700/50 bg-slate-900/40 p-4 text-xs text-slate-500">
-        Los valores en COP y USD se reportan por separado, lado a lado. No se mezclan monedas en una misma fila agregada.
-        Los costos en USD no se convierten a COP — eso es una mejora planificada para v2 del pipeline.
+        {t("reporting.footer")}
       </footer>
     </div>
   );

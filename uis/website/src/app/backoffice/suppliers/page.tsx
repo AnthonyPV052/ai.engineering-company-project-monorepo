@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { authenticatedApiFetch } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 const VALID_CATEGORIES = [
   "carne",
@@ -53,7 +54,8 @@ const EMPTY_FORM: SupplierCreateForm = {
   notes: "",
 };
 
-function StatusBadge({ status }: { status: SupplierStatus }) {
+function StatusBadge({ status, t }: { status: SupplierStatus; t: (key: string) => string }) {
+  const label = status === "active" ? t("suppliers.statusActive") : t("suppliers.statusSuspended");
   return (
     <span
       className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
@@ -62,12 +64,13 @@ function StatusBadge({ status }: { status: SupplierStatus }) {
           : "bg-rose-300/20 text-rose-200"
       }`}
     >
-      {status}
+      {label}
     </span>
   );
 }
 
 export default function SuppliersDirectoryPage() {
+  const { t } = useI18n();
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [countryFilter, setCountryFilter] = useState<"" | SupplierCountry>("");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -93,7 +96,7 @@ export default function SuppliersDirectoryPage() {
       const data = await authenticatedApiFetch<Supplier[]>(filteredPath);
       setSuppliers(data);
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Error al cargar proveedores.");
+      setError(caughtError instanceof Error ? caughtError.message : t("suppliers.errorLoad"));
     } finally {
       if (showLoading) {
         setLoading(false);
@@ -113,7 +116,7 @@ export default function SuppliersDirectoryPage() {
         }
       } catch (caughtError) {
         if (!cancelled) {
-          setError(caughtError instanceof Error ? caughtError.message : "Error al cargar proveedores.");
+          setError(caughtError instanceof Error ? caughtError.message : t("suppliers.errorLoad"));
         }
       } finally {
         if (!cancelled) {
@@ -147,18 +150,18 @@ export default function SuppliersDirectoryPage() {
         body: JSON.stringify(payload),
       });
 
-      setMessage("Proveedor creado correctamente.");
+      setMessage(t("suppliers.createSuccess"));
       setForm({ ...EMPTY_FORM, country: form.country, currency: form.currency });
       await loadSuppliers();
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Error al crear proveedor.");
+      setError(caughtError instanceof Error ? caughtError.message : t("suppliers.errorCreate"));
     }
   };
 
   const onUpdateRate = async (supplier: Supplier) => {
     const draftValue = rateDrafts[supplier.id];
     if (!draftValue) {
-      setError("Debes indicar una tarifa válida antes de actualizar.");
+      setError(t("suppliers.errorRate"));
       return;
     }
 
@@ -170,10 +173,10 @@ export default function SuppliersDirectoryPage() {
         method: "PATCH",
         body: JSON.stringify({ rate_per_unit: Number(draftValue) }),
       });
-      setMessage(`Tarifa actualizada para ${supplier.name}.`);
+      setMessage(`${t("suppliers.rateUpdated")} ${supplier.name}.`);
       await loadSuppliers();
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Error al actualizar tarifa.");
+      setError(caughtError instanceof Error ? caughtError.message : t("suppliers.errorUpdateRate"));
     }
   };
 
@@ -187,10 +190,10 @@ export default function SuppliersDirectoryPage() {
         method: "PATCH",
         body: JSON.stringify({ status: nextStatus }),
       });
-      setMessage(`Estado de ${supplier.name} actualizado a ${nextStatus}.`);
+      setMessage(`${t("suppliers.statusUpdated")} ${supplier.name} → ${nextStatus}.`);
       await loadSuppliers();
     } catch (caughtError) {
-      setError(caughtError instanceof Error ? caughtError.message : "Error al cambiar estado.");
+      setError(caughtError instanceof Error ? caughtError.message : t("suppliers.errorStatus"));
     }
   };
 
@@ -198,39 +201,39 @@ export default function SuppliersDirectoryPage() {
     <main className="space-y-8 pb-10">
       <section className="rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-900 via-cyan-950 to-orange-900 p-8">
         <p className="inline-flex rounded-full border border-cyan-200/40 bg-cyan-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-100">
-          Procurement Directory
+          {t("suppliers.heroBadge")}
         </p>
-        <h1 className="mt-4 text-4xl font-black text-white">Directorio de proveedores</h1>
+        <h1 className="mt-4 text-4xl font-black text-white">{t("suppliers.heroTitle")}</h1>
         <p className="mt-3 max-w-3xl text-sm text-slate-200">
-          Fuente de verdad única para el equipo de compras: registro, filtrado y actualización de proveedores con trazabilidad.
+          {t("suppliers.heroDescription")}
         </p>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <article className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-          <h2 className="text-xl font-bold text-white">Filtros</h2>
+          <h2 className="text-xl font-bold text-white">{t("suppliers.filters")}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="text-sm text-slate-200">
-              País
+              {t("suppliers.country")}
               <select
                 value={countryFilter}
                 onChange={(event) => setCountryFilter(event.target.value as "" | SupplierCountry)}
                 className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
               >
-                <option value="">Todos</option>
-                <option value="Colombia">Colombia</option>
-                <option value="USA">USA</option>
+                <option value="">{t("suppliers.all")}</option>
+                <option value="Colombia">{t("suppliers.colombia")}</option>
+                <option value="USA">{t("suppliers.usa")}</option>
               </select>
             </label>
 
             <label className="text-sm text-slate-200">
-              Categoría
+              {t("suppliers.category")}
               <select
                 value={categoryFilter}
                 onChange={(event) => setCategoryFilter(event.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
               >
-                <option value="">Todas</option>
+                <option value="">{t("suppliers.allCategories")}</option>
                 {VALID_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
                     {category}
@@ -242,25 +245,25 @@ export default function SuppliersDirectoryPage() {
         </article>
 
         <article className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-          <h2 className="text-xl font-bold text-white">Estado de carga</h2>
-          <p className="mt-3 text-sm text-slate-300">{loading ? "Cargando proveedores..." : `Resultados: ${suppliers.length}`}</p>
+          <h2 className="text-xl font-bold text-white">{t("suppliers.loadStatus")}</h2>
+          <p className="mt-3 text-sm text-slate-300">{loading ? t("suppliers.loading") : `${t("suppliers.results")} ${suppliers.length}`}</p>
           {message && <p className="mt-3 rounded-lg bg-emerald-300/20 px-3 py-2 text-sm text-emerald-100">{message}</p>}
           {error && <p className="mt-3 rounded-lg bg-rose-300/20 px-3 py-2 text-sm text-rose-100">{error}</p>}
         </article>
       </section>
 
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-        <h2 className="text-xl font-bold text-white">Listado de proveedores</h2>
+        <h2 className="text-xl font-bold text-white">{t("suppliers.supplierList")}</h2>
         <div className="mt-4 overflow-x-auto">
           <table className="min-w-full table-auto text-sm">
             <thead>
               <tr className="border-b border-slate-700 text-left text-slate-300">
-                <th className="px-3 py-2">Nombre</th>
-                <th className="px-3 py-2">País</th>
-                <th className="px-3 py-2">Categorías</th>
-                <th className="px-3 py-2">Tarifa</th>
-                <th className="px-3 py-2">Estado</th>
-                <th className="px-3 py-2">Acciones</th>
+                <th className="px-3 py-2">{t("suppliers.name")}</th>
+                <th className="px-3 py-2">{t("suppliers.countries")}</th>
+                <th className="px-3 py-2">{t("suppliers.categories")}</th>
+                <th className="px-3 py-2">{t("suppliers.rate")}</th>
+                <th className="px-3 py-2">{t("suppliers.status")}</th>
+                <th className="px-3 py-2">{t("suppliers.actions")}</th>
               </tr>
             </thead>
             <tbody>
@@ -274,10 +277,10 @@ export default function SuppliersDirectoryPage() {
                   <td className="px-3 py-3 text-slate-200">{supplier.categories.join(", ")}</td>
                   <td className="px-3 py-3 text-slate-200">
                     {supplier.rate_per_unit} {supplier.currency}
-                    <p className="mt-1 text-xs text-slate-400">Actualizado: {new Date(supplier.updated_at).toLocaleString()}</p>
+                    <p className="mt-1 text-xs text-slate-400">{t("suppliers.updated")}: {new Date(supplier.updated_at).toLocaleString()}</p>
                   </td>
                   <td className="px-3 py-3">
-                    <StatusBadge status={supplier.status} />
+                    <StatusBadge status={supplier.status} t={t} />
                   </td>
                   <td className="px-3 py-3">
                     <div className="flex min-w-[260px] flex-col gap-2">
@@ -286,7 +289,7 @@ export default function SuppliersDirectoryPage() {
                           type="number"
                           step="0.01"
                           min="0.01"
-                          placeholder="Nueva tarifa"
+                          placeholder={t("suppliers.newRate")}
                           value={rateDrafts[supplier.id] ?? ""}
                           onChange={(event) => {
                             setRateDrafts((prev) => ({ ...prev, [supplier.id]: event.target.value }));
@@ -298,7 +301,7 @@ export default function SuppliersDirectoryPage() {
                           onClick={() => void onUpdateRate(supplier)}
                           className="rounded-md bg-cyan-300 px-2 py-1 text-xs font-semibold text-slate-900"
                         >
-                          Tarifa
+                          {t("suppliers.updateRate")}
                         </button>
                       </div>
 
@@ -307,7 +310,7 @@ export default function SuppliersDirectoryPage() {
                         onClick={() => void onToggleStatus(supplier)}
                         className="rounded-md border border-slate-500 px-2 py-1 text-xs font-semibold text-slate-100"
                       >
-                        {supplier.status === "active" ? "Suspender" : "Activar"}
+                        {supplier.status === "active" ? t("suppliers.suspend") : t("suppliers.activate")}
                       </button>
                     </div>
                   </td>
@@ -319,10 +322,10 @@ export default function SuppliersDirectoryPage() {
       </section>
 
       <section className="rounded-2xl border border-slate-700 bg-slate-900 p-6">
-        <h2 className="text-xl font-bold text-white">Registrar nuevo proveedor</h2>
+        <h2 className="text-xl font-bold text-white">{t("suppliers.registerNew")}</h2>
         <form className="mt-4 grid gap-4 sm:grid-cols-2" onSubmit={(event) => void onCreateSupplier(event)}>
           <label className="text-sm text-slate-200">
-            Nombre
+            {t("suppliers.form.name")}
             <input
               required
               value={form.name}
@@ -332,7 +335,7 @@ export default function SuppliersDirectoryPage() {
           </label>
 
           <label className="text-sm text-slate-200">
-            País
+            {t("suppliers.form.country")}
             <select
               value={form.country}
               onChange={(event) => {
@@ -345,13 +348,13 @@ export default function SuppliersDirectoryPage() {
               }}
               className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
             >
-              <option value="Colombia">Colombia</option>
-              <option value="USA">USA</option>
+              <option value="Colombia">{t("suppliers.colombia")}</option>
+              <option value="USA">{t("suppliers.usa")}</option>
             </select>
           </label>
 
           <label className="text-sm text-slate-200">
-            Categoría principal
+            {t("suppliers.form.mainCategory")}
             <select
               value={form.categories[0]}
               onChange={(event) => setForm((prev) => ({ ...prev, categories: [event.target.value] }))}
@@ -366,7 +369,7 @@ export default function SuppliersDirectoryPage() {
           </label>
 
           <label className="text-sm text-slate-200">
-            Tarifa por unidad
+            {t("suppliers.form.ratePerUnit")}
             <input
               type="number"
               required
@@ -379,7 +382,7 @@ export default function SuppliersDirectoryPage() {
           </label>
 
           <label className="text-sm text-slate-200">
-            Moneda
+            {t("suppliers.form.currency")}
             <select
               value={form.currency}
               onChange={(event) => setForm((prev) => ({ ...prev, currency: event.target.value as SupplierCurrency }))}
@@ -391,19 +394,19 @@ export default function SuppliersDirectoryPage() {
           </label>
 
           <label className="text-sm text-slate-200">
-            Estado
+            {t("suppliers.form.status")}
             <select
               value={form.status}
               onChange={(event) => setForm((prev) => ({ ...prev, status: event.target.value as SupplierStatus }))}
               className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2"
             >
-              <option value="active">active</option>
-              <option value="suspended">suspended</option>
+              <option value="active">{t("suppliers.statusActive")}</option>
+              <option value="suspended">{t("suppliers.statusSuspended")}</option>
             </select>
           </label>
 
           <label className="text-sm text-slate-200 sm:col-span-2">
-            Contact email
+            {t("suppliers.form.contactEmail")}
             <input
               type="email"
               value={form.contact_email}
@@ -413,7 +416,7 @@ export default function SuppliersDirectoryPage() {
           </label>
 
           <label className="text-sm text-slate-200 sm:col-span-2">
-            Notas
+            {t("suppliers.form.notes")}
             <textarea
               value={form.notes}
               onChange={(event) => setForm((prev) => ({ ...prev, notes: event.target.value }))}
@@ -426,7 +429,7 @@ export default function SuppliersDirectoryPage() {
               type="submit"
               className="rounded-xl bg-emerald-300 px-5 py-2.5 text-sm font-bold uppercase tracking-wide text-slate-900"
             >
-              Crear proveedor
+              {t("suppliers.form.submit")}
             </button>
           </div>
         </form>

@@ -1,34 +1,41 @@
+"use client";
+
 import dynamic from "next/dynamic";
+import { useI18n } from "@/lib/i18n";
+
+function DashboardLoading() {
+  const { t } = useI18n();
+  return (
+    <div className="flex items-center justify-center py-20 text-sm text-slate-400">
+      {t("bo.home.loading")}
+    </div>
+  );
+}
 
 const DashboardMetrics = dynamic(
   () => import("@/components/DashboardMetrics"),
   {
-    loading: () => (
-      <div className="flex items-center justify-center py-20 text-sm text-slate-400">
-        Cargando dashboard…
-      </div>
-    ),
+    loading: DashboardLoading,
   },
 );
 
 export default function BackofficeHomePage() {
-
+  const { t } = useI18n();
   return (
     <div className="space-y-10">
-      <section className="relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-900 via-cyan-950 to-orange-900 p-8 sm:p-12">
-        <div className="absolute -right-20 -top-10 h-64 w-64 rounded-full bg-cyan-400/20 blur-3xl" aria-hidden="true" />
-        <div className="absolute -bottom-16 -left-16 h-64 w-64 rounded-full bg-orange-400/20 blur-3xl" aria-hidden="true" />
+      <section className="relative overflow-hidden rounded-3xl border border-cyan-300/20 bg-gradient-to-br from-slate-900 via-cyan-950 to-orange-900 p-6 sm:p-8">
+        <div className="absolute -right-16 -top-8 h-48 w-48 rounded-full bg-cyan-400/20 blur-3xl" aria-hidden="true" />
+        <div className="absolute -bottom-12 -left-12 h-48 w-48 rounded-full bg-orange-400/20 blur-3xl" aria-hidden="true" />
 
-        <div className="relative z-10 max-w-3xl space-y-6">
+        <div className="relative z-10 max-w-3xl space-y-4">
           <p className="inline-flex rounded-full border border-cyan-200/40 bg-cyan-200/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-cyan-100">
-            Backoffice Brasaland
+            {t("bo.home.badge")}
           </p>
-          <h1 className="text-4xl font-black leading-tight text-white sm:text-5xl lg:text-6xl">
-            Panel operativo con datos de muestra listos para explorar
+          <h1 className="text-2xl font-black leading-tight text-white sm:text-3xl lg:text-4xl">
+            {t("bo.home.title")}
           </h1>
-          <p className="max-w-2xl text-base text-slate-200 sm:text-lg">
-            Esta vista usa los tipos, utilidades y data del directorio src para transformar informacion de ventas,
-            locaciones y menu en metricas accionables.
+          <p className="max-w-2xl text-sm text-slate-200 sm:text-base">
+            {t("bo.home.description")}
           </p>
         </div>
       </section>

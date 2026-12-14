@@ -5,35 +5,36 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { fetchProducts, fetchProductById, createOutboundOrder } from "@/lib/inventory";
 import type { IngredientResponse } from "@/lib/inventory";
 import { telemetry } from "@/services/telemetry";
+import { useI18n } from "@/lib/i18n";
 
 // ============================================================================
 // Mapa de ubicaciones (location_id 1‑14)
 // ============================================================================
 
-const LOCATIONS: { id: number; name: string }[] = [
-  { id: 1, name: "Central (Medellín / Miami)" },
-  { id: 2, name: "Medellín Centro" },
-  { id: 3, name: "Medellín Laureles" },
-  { id: 4, name: "Medellín Envigado" },
-  { id: 5, name: "Medellín Bello" },
-  { id: 6, name: "Medellín Itagüí" },
-  { id: 7, name: "Bogotá Chapinero" },
-  { id: 8, name: "Bogotá Usaquén" },
-  { id: 9, name: "Cali Granada" },
-  { id: 10, name: "Barranquilla Norte" },
-  { id: 11, name: "Miami Doral" },
-  { id: 12, name: "Miami Hialeah" },
-  { id: 13, name: "Miami Kendall" },
-  { id: 14, name: "Orlando International Drive" },
+const LOCATIONS: { id: number; nameKey: string }[] = [
+  { id: 1, nameKey: "central" },
+  { id: 2, nameKey: "medellinCentro" },
+  { id: 3, nameKey: "medellinLaureles" },
+  { id: 4, nameKey: "medellinEnvigado" },
+  { id: 5, nameKey: "medellinBello" },
+  { id: 6, nameKey: "medellinItagui" },
+  { id: 7, nameKey: "bogotaChapinero" },
+  { id: 8, nameKey: "bogotaUsaquen" },
+  { id: 9, nameKey: "caliGranada" },
+  { id: 10, nameKey: "barranquillaNorte" },
+  { id: 11, nameKey: "miamiDoral" },
+  { id: 12, nameKey: "miamiHialeah" },
+  { id: 13, nameKey: "miamiKendall" },
+  { id: 14, nameKey: "orlandoInternational" },
 ];
 
 // ============================================================================
 // Motivos de salida
 // ============================================================================
 
-const REASONS: { value: "consumption" | "waste"; label: string }[] = [
-  { value: "consumption", label: "Consumo (preparación de platos)" },
-  { value: "waste", label: "Merma (desperdicio o caducidad)" },
+const REASONS: { value: "consumption" | "waste"; reasonKey: string }[] = [
+  { value: "consumption", reasonKey: "consumption" },
+  { value: "waste", reasonKey: "waste" },
 ];
 
 // ============================================================================
@@ -59,6 +60,7 @@ const EMPTY_FORM: FormState = {
 // ============================================================================
 
 export default function OutboundOrderPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -101,7 +103,7 @@ export default function OutboundOrderPage() {
           setError(
             caught instanceof Error
               ? caught.message
-              : "Error al cargar los productos.",
+              : t("inventory.outbound.error"),
           );
         }
       } finally {
@@ -113,7 +115,7 @@ export default function OutboundOrderPage() {
     return () => {
       cancelled = true;
     };
-  }, [searchParams]);
+  }, [searchParams, t]);
 
   // ======================================================================
   // Obtener stock actual cuando cambia la selección de producto
@@ -181,24 +183,24 @@ export default function OutboundOrderPage() {
       // Validaciones del lado del cliente
       const productId = Number(form.productId);
       if (!productId || !products.find((p) => p.id === productId)) {
-        setError("Selecciona un producto de la lista.");
+        setError(t("inventory.outbound.selectProduct"));
         return;
       }
 
       const quantity = Number(form.quantity);
       if (!quantity || quantity <= 0) {
-        setQuantityFieldError("La cantidad debe ser un número positivo.");
+        setQuantityFieldError(t("inventory.outbound.positiveQuantity"));
         return;
       }
 
       if (form.reason !== "consumption" && form.reason !== "waste") {
-        setError("Selecciona un motivo de salida.");
+        setError(t("inventory.outbound.selectReason"));
         return;
       }
 
       const locationId = Number(form.locationId);
       if (!locationId || locationId < 1 || locationId > 14) {
-        setError("Selecciona una ubicación válida.");
+        setError(t("inventory.outbound.selectLocation"));
         return;
       }
 
@@ -235,12 +237,13 @@ export default function OutboundOrderPage() {
         }
         setForm(EMPTY_FORM);
         setSelectedProduct(null);
+        const productName = products.find((p) => p.id === productId)?.name ?? "producto";
         setSuccess(
-          `Salida registrada correctamente: ${quantity} unidades de ${products.find((p) => p.id === productId)?.name ?? "producto"}.`,
+          `${t("inventory.outbound.success")} ${quantity} ${t("inventory.outbound.quantity").toLowerCase()} de ${productName}.`,
         );
       } catch (caught) {
         const message =
-          caught instanceof Error ? caught.message : "Error al registrar la salida.";
+          caught instanceof Error ? caught.message : t("inventory.outbound.error");
 
         // Si el error viene de la API por stock insuficiente, se muestra
         // inline junto al campo de cantidad
@@ -256,7 +259,7 @@ export default function OutboundOrderPage() {
         setSubmitting(false);
       }
     },
-    [form, products],
+    [form, products, t],
   );
 
   return (
@@ -264,13 +267,13 @@ export default function OutboundOrderPage() {
       {/* Encabezado */}
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange-200">
-          Brasaland · Inventario
+          {t("inventory.breadcrumb")}
         </p>
         <h1 className="text-2xl font-black text-white sm:text-3xl">
-          Orden de salida
+          {t("inventory.outbound.title")}
         </h1>
         <p className="mt-1 text-sm text-slate-400">
-          Registra un consumo o merma de ingrediente.
+          {t("inventory.outbound.description")}
         </p>
       </div>
 
@@ -295,7 +298,7 @@ export default function OutboundOrderPage() {
             type="button"
             onClick={() => setSuccess(null)}
             className="shrink-0 text-emerald-300/60 transition hover:text-emerald-200"
-            aria-label="Descartar mensaje"
+            aria-label={t("inventory.outbound.dismiss")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
               <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
@@ -325,7 +328,7 @@ export default function OutboundOrderPage() {
             type="button"
             onClick={() => setError(null)}
             className="shrink-0 text-rose-300/60 transition hover:text-rose-200"
-            aria-label="Descartar mensaje"
+            aria-label={t("inventory.outbound.dismiss")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4">
               <path d="M18 6 6 18M6 6l12 12" strokeLinecap="round" />
@@ -347,11 +350,11 @@ export default function OutboundOrderPage() {
             htmlFor="productId"
             className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
           >
-            Producto *
+            {t("inventory.outbound.product")}
           </label>
           {productsLoading ? (
             <p className="rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm text-slate-500">
-              Cargando productos…
+              {t("inventory.outbound.loadingProducts")}
             </p>
           ) : (
             <select
@@ -361,7 +364,7 @@ export default function OutboundOrderPage() {
               required
               className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm text-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
             >
-              <option value="">— Selecciona un producto —</option>
+              <option value="">— {t("inventory.outbound.selectProduct")} —</option>
               {products.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name} ({p.sku}) — {p.country === "CO" ? "🇨🇴" : "🇺🇸"}
@@ -377,11 +380,11 @@ export default function OutboundOrderPage() {
         {form.productId && (
           <div className="rounded-lg border border-slate-700 bg-slate-800/60 px-4 py-3">
             {stockLoading ? (
-              <p className="text-xs text-slate-500">Consultando stock…</p>
+              <p className="text-xs text-slate-500">{t("inventory.outbound.checkingStock")}</p>
             ) : selectedProduct ? (
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-                  Stock actual
+                  {t("inventory.outbound.currentStock")}
                 </span>
                 <span
                   className={`text-sm font-bold ${
@@ -401,7 +404,7 @@ export default function OutboundOrderPage() {
                 </span>
               </div>
             ) : (
-              <p className="text-xs text-rose-400">No se pudo obtener el stock.</p>
+              <p className="text-xs text-rose-400">{t("inventory.outbound.error")}</p>
             )}
           </div>
         )}
@@ -414,7 +417,7 @@ export default function OutboundOrderPage() {
             htmlFor="quantity"
             className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
           >
-            Cantidad *
+            {t("inventory.outbound.quantity")} *
           </label>
           <input
             id="quantity"
@@ -447,9 +450,7 @@ export default function OutboundOrderPage() {
                 <path d="M12 9v4M12 17h.01" strokeLinecap="round" />
                 <circle cx="12" cy="12" r="10" />
               </svg>
-              La cantidad ingresada ({form.quantity}) supera el stock disponible (
-              {selectedProduct?.current_stock ?? "?"} {selectedProduct?.unit ?? ""}
-              ). La API rechazará la operación si el stock es insuficiente.
+              {t("inventory.outbound.stockWarning")}
             </p>
           )}
           {/* Error inline de la API por stock insuficiente */}
@@ -476,7 +477,7 @@ export default function OutboundOrderPage() {
         {/* ================================================================ */}
         <fieldset>
           <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-            Motivo *
+            {t("inventory.outbound.reason")} *
           </legend>
           <div className="space-y-2">
             {REASONS.map((r) => (
@@ -498,7 +499,7 @@ export default function OutboundOrderPage() {
                   }
                   className="h-4 w-4 accent-orange-400"
                 />
-                {r.label}
+                {t("inventory.reason." + r.reasonKey)}
               </label>
             ))}
           </div>
@@ -512,7 +513,7 @@ export default function OutboundOrderPage() {
             htmlFor="locationId"
             className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
           >
-            Ubicación (local) *
+            {t("inventory.outbound.location")} *
           </label>
           <select
             id="locationId"
@@ -521,10 +522,10 @@ export default function OutboundOrderPage() {
             required
             className="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm text-slate-100 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300"
           >
-            <option value="">— Selecciona un local —</option>
+            <option value="">— {t("inventory.outbound.selectLocation")} —</option>
             {LOCATIONS.map((loc) => (
               <option key={loc.id} value={loc.id}>
-                {loc.name}
+                {t("inventory.location." + loc.nameKey)}
               </option>
             ))}
           </select>
@@ -539,7 +540,7 @@ export default function OutboundOrderPage() {
             onClick={() => router.back()}
             className="rounded-lg border border-slate-700 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-slate-300 transition hover:border-slate-500 hover:text-slate-100"
           >
-            Volver
+            {t("inventory.back")}
           </button>
           <button
             type="submit"
@@ -568,10 +569,10 @@ export default function OutboundOrderPage() {
                     d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                   />
                 </svg>
-                Registrando…
+                {t("inventory.outbound.submitting")}
               </>
             ) : (
-              "Registrar salida"
+              t("inventory.outbound.submit")
             )}
           </button>
         </div>

@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { BRANCHES, CATEGORIES, ORIGINS, STATUSES } from "@/lib/incidents-manager";
+import { useI18n } from "@/lib/i18n";
 
 type Status = (typeof STATUSES)[number][0];
 type Origin = (typeof ORIGINS)[number][0];
@@ -25,7 +26,7 @@ const EMPTY_FORM: IncidentForm = {
   branch: "central",
 };
 
-function errorFrom(payload: unknown): { field?: string; message: string } {
+function errorFrom(payload: unknown, t: (key: string) => string): { field?: string; message: string } {
   if (payload && typeof payload === "object") {
     const result = payload as {
       error?: { field?: string; message?: string };
@@ -34,7 +35,7 @@ function errorFrom(payload: unknown): { field?: string; message: string } {
     const error = result.error ?? result.detail;
     if (error?.message) return { field: error.field, message: error.message };
   }
-  return { message: "No pudimos completar la operación. Inténtalo de nuevo." };
+  return { message: t("incidents.form.operationFailed") };
 }
 
 async function json(response: Response): Promise<unknown> {
@@ -50,6 +51,7 @@ export default function IncidentCreateForm({
 }: {
   onCreated?: () => void;
 }) {
+  const { t } = useI18n();
   const [form, setForm] = useState<IncidentForm>(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
@@ -68,16 +70,16 @@ export default function IncidentCreateForm({
       });
       const payload = await json(response);
       if (!response.ok) {
-        const error = errorFrom(payload);
+        const error = errorFrom(payload, t);
         setFormErrors({ [error.field ?? "form"]: error.message });
         return;
       }
       setForm(EMPTY_FORM);
-      setNotice("Incidencia registrada correctamente. Ya está disponible para seguimiento.");
+      setNotice(t("incidents.form.createSuccess"));
       onCreated?.();
     } catch {
       setFormErrors({
-        form: "No pudimos registrar la incidencia. Comprueba la conexión e inténtalo de nuevo.",
+        form: t("incidents.form.createFailed"),
       });
     } finally {
       setSaving(false);
@@ -90,10 +92,10 @@ export default function IncidentCreateForm({
   return (
     <section className="rounded-2xl border border-orange-300/25 bg-slate-900 p-5 sm:p-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-200">Nuevo reporte</p>
-        <h2 className="mt-1 text-xl font-bold text-white">Registrar incidencia</h2>
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-200">{t("incidents.form.newReport")}</p>
+        <h2 className="mt-1 text-xl font-bold text-white">{t("incidents.form.registerIncident")}</h2>
         <p className="mt-2 text-sm text-slate-300">
-          Los campos de identificación y fechas se generan al guardar. Completa la información operativa.
+          {t("incidents.form.description")}
         </p>
       </div>
       {notice && (
@@ -108,7 +110,7 @@ export default function IncidentCreateForm({
       )}
       <form className="mt-5 grid gap-4 sm:grid-cols-2" onSubmit={(e) => void create(e)}>
         <label className="text-sm font-semibold text-slate-200">
-          Título
+          {t("incidents.form.title")}
           <input
             required
             value={form.title}
@@ -120,15 +122,15 @@ export default function IncidentCreateForm({
           )}
         </label>
         <label className="text-sm font-semibold text-slate-200">
-          Categoría
+          {t("incidents.form.category")}
           <select
             value={form.category}
             onChange={(e) => setForm((f) => ({ ...f, category: e.target.value as Category }))}
             className={fieldClass}
           >
-            {CATEGORIES.map(([v, l]) => (
+            {CATEGORIES.map(([v]) => (
               <option key={v} value={v}>
-                {l}
+                {t(`incidents.category.${v}`)}
               </option>
             ))}
           </select>
@@ -137,7 +139,7 @@ export default function IncidentCreateForm({
           )}
         </label>
         <label className="sm:col-span-2 text-sm font-semibold text-slate-200">
-          Descripción
+          {t("incidents.form.descriptionField")}
           <textarea
             required
             rows={4}
@@ -150,29 +152,29 @@ export default function IncidentCreateForm({
           )}
         </label>
         <label className="text-sm font-semibold text-slate-200">
-          Origen
+          {t("incidents.form.origin")}
           <select
             value={form.origin}
             onChange={(e) => setForm((f) => ({ ...f, origin: e.target.value as Origin }))}
             className={fieldClass}
           >
-            {ORIGINS.map(([v, l]) => (
+            {ORIGINS.map(([v]) => (
               <option key={v} value={v}>
-                {l}
+                {t(`incidents.origin.${v}`)}
               </option>
             ))}
           </select>
         </label>
         <label className="text-sm font-semibold text-slate-200">
-          Sede
+          {t("incidents.form.branch")}
           <select
             value={form.branch}
             onChange={(e) => setForm((f) => ({ ...f, branch: e.target.value as Branch }))}
             className={fieldClass}
           >
-            {BRANCHES.map(([v, l]) => (
+            {BRANCHES.map(([v]) => (
               <option key={v} value={v}>
-                {l}
+                {t(`incidents.branch.${v}`)}
               </option>
             ))}
           </select>
@@ -183,7 +185,7 @@ export default function IncidentCreateForm({
             disabled={saving}
             className="rounded-xl bg-orange-300 px-6 py-3 text-sm font-bold uppercase tracking-wide text-slate-900 transition hover:bg-orange-200 disabled:opacity-60"
           >
-            {saving ? "Guardando…" : "Registrar incidencia"}
+            {saving ? t("incidents.form.saving") : t("incidents.form.submit")}
           </button>
         </div>
       </form>

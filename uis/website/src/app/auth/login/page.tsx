@@ -5,15 +5,17 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ApiError, login } from "@/lib/auth";
 import { telemetry } from "@/services/telemetry";
+import { useI18n } from "@/lib/i18n";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [message] = useState<string | null>(() =>
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("reset") === "success"
-      ? "Contraseña restablecida. Ya puedes iniciar sesión."
+      ? t("auth.login.passwordReset")
       : null,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -38,17 +40,15 @@ export default function LoginPage() {
           ip_country: "",
         });
       } else {
-        // Error de red u otro: no enviamos failure_reason porque
-        // el enum del schema solo permite: invalid_credentials, account_locked, inactive_account
         telemetry.track("auth_login_attempted", {
           success: false,
           ip_country: "",
         });
       }
       if (caughtError instanceof ApiError && caughtError.status === 401) {
-        setError("El email o la contraseña no son correctos.");
+        setError(t("auth.login.invalidCredentials"));
       } else {
-        setError(caughtError instanceof Error ? caughtError.message : "No fue posible iniciar sesión.");
+        setError(caughtError instanceof Error ? caughtError.message : t("auth.login.loginFailed"));
       }
     } finally {
       setIsSubmitting(false);
@@ -63,24 +63,24 @@ export default function LoginPage() {
             Brasaland
           </Link>
           <div className="mt-20 max-w-xs">
-            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-100">Área operativa</p>
-            <h1 className="mt-4 text-4xl font-black leading-none text-white">Vuelve a la cocina.</h1>
-            <p className="mt-5 text-sm leading-6 text-orange-50">Accede a las herramientas internas de proveedores e incidencias.</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-orange-100">{t("auth.login.operationalArea")}</p>
+            <h1 className="mt-4 text-4xl font-black leading-none text-white">{t("auth.login.backToKitchen")}</h1>
+            <p className="mt-5 text-sm leading-6 text-orange-50">{t("auth.login.accessTools")}</p>
           </div>
         </aside>
 
         <div className="p-8 sm:p-10">
-          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">Iniciar sesión</p>
-          <h2 className="mt-3 text-3xl font-black text-white">Tu turno empieza aquí</h2>
-          <p className="mt-2 text-sm text-slate-300">Introduce tus datos de acceso para abrir el backoffice.</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.16em] text-orange-300">{t("auth.login.signIn")}</p>
+          <h2 className="mt-3 text-3xl font-black text-white">{t("auth.login.yourShiftStarts")}</h2>
+          <p className="mt-2 text-sm text-slate-300">{t("auth.login.enterCredentials")}</p>
 
           <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
             <label className="block text-sm font-semibold text-slate-200" htmlFor="email">
-              Email
+              {t("auth.login.email")}
               <input id="email" name="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-orange-300 focus:ring-2 focus:ring-orange-300/30" />
             </label>
             <label className="block text-sm font-semibold text-slate-200" htmlFor="password">
-              Contraseña
+              {t("auth.login.password")}
               <input id="password" name="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3 text-white outline-none transition placeholder:text-slate-500 focus:border-orange-300 focus:ring-2 focus:ring-orange-300/30" />
             </label>
 
@@ -88,12 +88,12 @@ export default function LoginPage() {
             {message && <p role="status" className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">{message}</p>}
 
             <button type="submit" disabled={isSubmitting} className="w-full rounded-xl bg-orange-400 px-4 py-3 font-bold text-slate-950 transition hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-300 disabled:cursor-not-allowed disabled:opacity-60">
-              {isSubmitting ? "Accediendo…" : "Entrar al backoffice"}
+              {isSubmitting ? t("auth.login.accessing") : t("auth.login.enterBackoffice")}
             </button>
           </form>
 
-          <p className="mt-4 text-right text-sm"><Link href="/forgot-password" className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200">¿Olvidaste tu contraseña?</Link></p>
-          <p className="mt-6 text-sm text-slate-300">¿Aún no tienes cuenta? <Link href="/auth/register" className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200">Crear una cuenta</Link></p>
+          <p className="mt-4 text-right text-sm"><Link href="/forgot-password" className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200">{t("auth.login.forgotPassword")}</Link></p>
+          <p className="mt-6 text-sm text-slate-300">{t("auth.login.noAccount")} <Link href="/auth/register" className="font-semibold text-orange-300 underline underline-offset-4 hover:text-orange-200">{t("auth.login.createAccount")}</Link></p>
         </div>
       </section>
     </main>

@@ -1,17 +1,21 @@
+"use client";
+
 import type { ReactNode } from "react";
 import Link from "next/link";
-
-const NAV_ITEMS = [
-  { href: "/backoffice/inventory/products", label: "Productos" },
-  { href: "/backoffice/inventory/orders", label: "Historial" },
-  { href: "/backoffice/inventory/orders/inbound", label: "➕ Entrada" },
-  { href: "/backoffice/inventory/orders/outbound", label: "➖ Salida" },
-];
+import { useI18n } from "@/lib/i18n";
 
 export default function InventoryLayout({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  const NAV_ITEMS = [
+    { href: "/backoffice/inventory/products", label: t("inventory.products") },
+    { href: "/backoffice/inventory/orders", label: t("inventory.history") },
+    { href: "/backoffice/inventory/orders/inbound", label: t("inventory.inbound") },
+    { href: "/backoffice/inventory/orders/outbound", label: t("inventory.outbound") },
+  ];
+
   return (
     <div className="space-y-6">
-      {/* Navegación secundaria */}
+      {/* Secondary navigation */}
       <nav className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         {NAV_ITEMS.map((item) => (
           <Link
