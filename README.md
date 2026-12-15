@@ -89,8 +89,8 @@ A fully integrated platform built incrementally across 11 milestones:
 ### AI & Infrastructure
 | Technology | Purpose |
 |------------|---------|
-| **LangChain / Agent Graph** | Agent orchestration and routing |
-| **Qdrant + pgvector** | Hybrid semantic retrieval |
+| **LangGraph** | Agent orchestration and routing |
+| **Qdrant + pgvector** | Qdrant for curated knowledge; pgvector for agent memory |
 | **LLM Gateway** | Configurable model routing (OpenRouter, etc.) |
 | **Docker Compose** | Containerized services (API, worker, Redis, Qdrant) |
 | **PostgreSQL + Supabase** | Cloud database with vector extension |
