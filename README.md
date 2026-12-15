@@ -20,10 +20,7 @@
 - [Repository Structure](#-repository-structure)
 - [Quick Start](#-quick-start)
 - [Visual Demos](#-visual-demos)
-- [Milestones & Roadmap](#-milestones--roadmap)
-- [Future Improvements](#-future-improvements)
 - [Documentation](#-documentation)
-- [License](#-license)
 
 ---
 
@@ -231,8 +228,7 @@ brasaland-digital/
 
 ```bash
 # 1. Clone and enter
-git clone <repo-url>
-cd brasaland-digital
+git clone (https://github.com/AnthonyPV052/ai.engineering-company-project-monorepo)
 
 # 2. Configure environment
 cp .env.example .env
