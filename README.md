@@ -1,5 +1,6 @@
-# Brasaland Digital — AI-Powered Restaurant Operations Platform
+# Brasaland Digital — Applied AI for Restaurant Operations
 
+[![Applied AI](https://img.shields.io/badge/focus-Applied%20AI-green)](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)
 [![AI Engineering](https://img.shields.io/badge/track-AI%20Engineering-green)](https://4geeksacademy.com/es/programas-de-carrera/ingenieria-ia)
 [![Next.js](https://img.shields.io/badge/Next.js-16-purple)](https://nextjs.org)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111-009485)](https://fastapi.tiangolo.com)
@@ -15,6 +16,7 @@
 - [Overview](#-overview)
 - [The Problem](#-the-problem)
 - [The Solution](#-the-solution)
+- [Applied AI Capabilities](#-applied-ai-capabilities)
 - [Tech Stack](#-tech-stack)
 - [Architecture Overview](#-architecture-overview)
 - [Repository Structure](#-repository-structure)
@@ -26,9 +28,9 @@
 
 ## 🏢 Overview
 
-**Brasaland Digital** is a comprehensive internal platform built for [Brasaland](https://4geeksacademy.com), a 14-location restaurant chain operating across Colombia and Florida (USA). The project transforms a business that relied on WhatsApp orders, paper reports, and scattered spreadsheets into a modern, data-driven operation powered by AI agents, RAG pipelines, real-time dashboards, and automated workflows.
+**Brasaland Digital** is an Applied AI operations platform built for [Brasaland](https://4geeksacademy.com), a 14-location restaurant chain across Colombia and Florida (USA). It applies MCP, RAG, AI agents, and automated document workflows to reduce operational friction: staff can retrieve institutional knowledge, connected clients can operate business systems through tools, and RFP requests can be transformed into traceable proposals.
 
-This repository is the full monorepo — a professional portfolio piece demonstrating end-to-end AI Engineering skills across the full stack: from static web pages to semantic search, from REST APIs to agentic memory systems, from data pipelines to real-time telemetry.
+This monorepo demonstrates how Applied AI moves from prototype to production. The core portfolio capabilities are an authenticated MCP server for incidents and inventory, retrieval-augmented generation over company knowledge, and a multi-stage RFP intake and response pipeline with structured checkpoints, evaluation, and human approval.
 
 ---
 
@@ -52,15 +54,38 @@ A fully integrated platform built incrementally across 11 milestones:
 
 | Area | What was built |
 |------|----------------|
-| 🌐 **Web Presence** | Corporate website with SEO, application form, and supplier directory UI |
-| 🔐 **Auth & Profiles** | JWT-based authentication, user profiles, password recovery via Resend |
-| ⚙️ **Backend API** | FastAPI monolith with incident management, supplier CRUD, RAG queries, memory system |
-| 📊 **Telemetry Pipeline** | Data processing pipeline for KPIs (cost, waste, stock-outs) with weekly reporting |
-| 🧠 **RAG System** | Semantic knowledge base over company docs (menus, allergens, waste protocols) with Qdrant vector store |
-| 🤖 **Agentic AI** | Intelligent support agent with memory system (propose → approve → persist), session management |
-| 🔄 **Workflows** | Celery async task orchestration, nightly export jobs, Redis-backed queues |
-| 📈 **Dashboards** | real-time and weekly operation dashboards (Next.js) |
-| 🛡️ **Security** | OWASP-aligned protections, prompt injection safeguards, rate limiting, NIST AI RMF audit |
+| 🔌 **MCP Integration** | Authenticated MCP tools for incidents and inventory, enabling agents and external clients to operate business APIs securely |
+| 🧠 **RAG System** | Retrieval over company knowledge (menus, allergens, waste protocols) with Qdrant, configurable embeddings, answer generation, and recall evaluation |
+| 📄 **RFP Automation** | PDF intake, classification, structured extraction, response generation, department arbitration, checkpoints, and CEO approval |
+| 🤖 **Agentic AI** | LangGraph support agent with tool routing, persistent memory, proposal approval, session management, and audit trails |
+| ⚙️ **Applied AI Backend** | FastAPI services that combine REST APIs, RAG queries, MCP tools, agent memory, and workflow orchestration |
+| 📊 **Telemetry Pipeline** | Python/Pandas and Celery pipelines transforming operational events into weekly KPIs |
+| 🌐 **Product Surfaces** | Corporate website, backoffice portal, supplier directory, and talent tracker consuming the platform |
+| 🔐 **Security** | OAuth-style MCP scopes, JWT authentication, prompt-injection safeguards, rate limiting, OWASP and NIST AI RMF controls |
+
+---
+
+## 🧩 Applied AI Capabilities
+
+### 1. MCP: Agents can safely act on business systems
+
+The repository includes an independent **Model Context Protocol (MCP) server** that exposes authenticated tools for incident management and inventory operations. It uses resource discovery, tool schemas, and scoped permissions (`incidents:read`, `incidents:write`, `inventory:read`) so AI clients interact with the platform through controlled capabilities instead of raw HTTP calls.
+
+**Implemented tools:** incident creation, status updates, incident retrieval/listing, product lookup, and inventory order visibility.
+
+### 2. RAG: Answers grounded in Brasaland knowledge
+
+The RAG pipeline retrieves from a curated Qdrant collection and combines relevant company context with configurable generation models. It supports operational questions about menus and allergens, waste protocols, and internal knowledge, while preserving the separation between embedding and generation configuration.
+
+**Key patterns:** semantic retrieval, metadata filtering, score thresholds, serializable retrieval payloads, recall evaluation datasets, and isolated RAG pipelines for service and portfolio use.
+
+### 3. RFP Intake: From PDF to governed response
+
+The RFP pipeline automates the journey from an incoming PDF to a traceable proposal. It ingests and converts documents, classifies requests, extracts structured requirements, generates department-specific responses, records arbitration decisions, persists checkpoints, and routes the final document through approval.
+
+**Pipeline stages:** PDF intake → classification/extraction → response generation → department arbitration → checkpoint persistence → final approval and traceability.
+
+> These three capabilities show the complete Applied AI loop: **connect knowledge and systems, reason over business context, then automate a governed action**.
 
 ---
 
@@ -90,7 +115,10 @@ A fully integrated platform built incrementally across 11 milestones:
 | Technology | Purpose |
 |------------|---------|
 | **LangGraph** | Agent orchestration and routing |
-| **Qdrant + pgvector** | Qdrant for curated knowledge; pgvector for agent memory |
+| **Model Context Protocol (MCP)** | Authenticated tool exposure for agent and external-client integration |
+| **RAG / Qdrant** | Semantic retrieval over curated company knowledge |
+| **RFP Pipeline** | PDF conversion, classification, generation, arbitration, checkpoints, and approval |
+| **pgvector** | Vector memory for persistent agent context |
 | **LLM Gateway** | Configurable model routing (OpenRouter, etc.) |
 | **Docker Compose** | Containerized services (API, worker, Redis, Qdrant) |
 | **PostgreSQL + Supabase** | Cloud database with vector extension |
@@ -113,9 +141,11 @@ A fully integrated platform built incrementally across 11 milestones:
 ┌─────────────────────────────────────────────────────────┐
 │                   Backend API (FastAPI)                   │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-│  │ Routes   │  │  Agent   │  │  Memory  │  │  RAG   │  │
-│  │ (REST)   │  │  Graph   │  │  System  │  │  Query │  │
-│  └──────────┘  └──────────┘  └──────────┘  └────────┘  │
+│  │ REST     │  │ MCP      │  │  RAG     │  │ RFP    │  │
+│  │ Routes   │  │ Tools    │  │  Query   │  │ Graph  │  │
+│  └────┬─────┘  └────┬─────┘  └────┬─────┘  └───┬────┘  │
+│       └─────────────┴─────────────┴────────────┘       │
+│                    Agent + Memory Graph                 │
 └─────────────────────────────────────────────────────────┘
            │              │              │
            ▼              ▼              ▼
@@ -126,10 +156,10 @@ A fully integrated platform built incrementally across 11 milestones:
                            │
                            ▼
 ┌─────────────────────────────────────────────────────────┐
-│              Data Pipeline (Celery + Python)              │
+│              Automation & Data Pipelines                 │
 │  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌────────┐  │
-│  │Ingestion │  │Transform │  │  Eval    │  │Export  │  │
-│  │ (CSV)    │  │ (KPI)    │  │ (Recall) │  │(Night) │  │
+│  │ RFP PDF  │  │ RAG Eval │  │Telemetry │  │ Celery │  │
+│  │ Intake   │  │ (Recall) │  │  KPIs    │  │Jobs    │  │
 │  └──────────┘  └──────────┘  └──────────┘  └────────┘  │
 └─────────────────────────────────────────────────────────┘
 ```
