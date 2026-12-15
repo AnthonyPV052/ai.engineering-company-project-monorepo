@@ -318,38 +318,6 @@ curl -X POST http://localhost:8020/knowledge/query \
 ### GIF
 ![Consulta RAG](docs/assets/rag-query.gif)
 
-
----
-
-## 🗺 Milestones & Roadmap
-
-| # | Milestone | Focus Area | Key Deliverables | Status |
-|---|-----------|------------|-------------------|--------|
-| 0 | Prework | Environment setup | Dev environment, API keys | ✅ |
-| 1 | **Web** | Corporate site + forms | Static website, SEO, application form | ✅ |
-| 2 | **Programming** | Business logic | Scoring algorithms, calculations | ✅ |
-| 3 | AI-driven UI | AI-generated interfaces | Dynamic UI components | ✅ |
-| 4 | **Next.js** | Portals | Backoffice, loyalty app, operations UI | ✅ |
-| 5 | **Backend** | Central API | FastAPI: incidents, suppliers, auth, profiles | ✅ |
-| 6 | **Telemetry** | Data pipeline | KPI pipeline, dashboards, nightly export | ✅ |
-| 7 | **RAG & Memory** | Semantic search | Qdrant knowledge base, agent memory system | ✅ |
-| 8 | **Agents** | Intelligent agents | Support agent with propose/approve workflow | ✅ |
-| 9 | **Workflows** | Automations | Celery tasks, n8n integration docs | ✅ |
-| 10 | **Real-time** | Live data | SSE notifications, live dashboards | ✅ |
-
----
-
-## 🔮 Future Improvements
-
-- **Multi-agent orchestration** — Route complex queries across specialized agents (incidents, suppliers, training).
-- **Agentic RAG** — Self-improving knowledge base where the agent proposes doc updates from conversations.
-- **Real-time WebSocket dashboards** — Live ingredient stock levels, order status across all 14 locations.
-- **Predictive analytics** — ML models for demand forecasting, waste prediction, optimal pricing.
-- **Mobile-first PWA** — Progressive web app for location managers on tablets in kitchens.
-- **CI/CD pipeline** — GitHub Actions for automated testing, linting, and deployment.
-- **Observability stack** — Prometheus + Grafana for service-level metrics and agent tracing.
-- **Expanded MCP servers** — More MCP integrations for external tools (inventory systems, payroll).
-
 ---
 
 ## 📚 Documentation
