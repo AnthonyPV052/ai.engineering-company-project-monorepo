@@ -314,30 +314,10 @@ curl -X POST http://localhost:8020/knowledge/query \
 ## 📸 Visual Demos
 
 ### 🖼️ Screenshots
+![Panel de operaciones](docs/assets/backoffice-dashboard.webp)
+### GIF
+![Consulta RAG](docs/assets/rag-query.gif)
 
-> **[PENDING: Insert screenshot of Brasaland corporate website — homepage hero section]**
->
-> **[PENDING: Insert screenshot of Backoffice dashboard showing incident summary and KPIs]**
->
-> **[PENDING: Insert screenshot of Supplier Directory management interface]**
->
-> **[PENDING: Insert screenshot of Agent Memory conversation — proposal/approval flow]**
->
-> **[PENDING: Insert screenshot of RAG Knowledge Base query interface]**
-
-### 🎥 GIF Demonstrations
-
-> **[PENDING: Insert GIF demonstrating website navigation — homepage → menu → suppliers → backoffice login]**
->
-> **[PENDING: Insert GIF showing incident creation, filtering, and status updates]**
->
-> **[PENDING: Insert GIF of RAG query — asking about allergens and receiving context-aware answer]**
->
-> **[PENDING: Insert GIF of agent memory cycle — asking a question, agent proposes saving, user approves]**
-
-### 🎬 Video Demo
-
-> **[PENDING: Insert link to full walkthrough video (YouTube/Loom) covering the entire platform end-to-end]**
 
 ---
 

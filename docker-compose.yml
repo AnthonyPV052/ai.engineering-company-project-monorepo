@@ -28,6 +28,10 @@ services:
       - EMBED_MODEL=${EMBED_MODEL}
       - GEN_MODEL=${GEN_MODEL:-litellm/madrid-spain/openrouter/deepseek/deepseek-v4-flash}
       - EMBED_MODEL=${EMBED_MODEL}
+      - HOME=/app
+      - PREFECT_HOME=/tmp/prefect
+      - PREFECT_LOGGING_SETTINGS_PATH=/tmp/prefect/logging.yml
+      - UV_CACHE_DIR=/app/.uv-cache
       - AGENT_RAG_RETRIEVAL_TIMEOUT_SECONDS=${AGENT_RAG_RETRIEVAL_TIMEOUT_SECONDS:-75}
       - RAG_QDRANT_TIMEOUT_SECONDS=${RAG_QDRANT_TIMEOUT_SECONDS:-20}
       - RAG_QDRANT_RETRIEVAL_ATTEMPTS=${RAG_QDRANT_RETRIEVAL_ATTEMPTS:-2}
@@ -61,6 +65,10 @@ services:
       - EMBED_MODEL=${EMBED_MODEL}
       - GEN_MODEL=${GEN_MODEL:-litellm/madrid-spain/openrouter/deepseek/deepseek-v4-flash}
       - EMBED_MODEL=${EMBED_MODEL}
+      - HOME=/app
+      - PREFECT_HOME=/tmp/prefect
+      - PREFECT_LOGGING_SETTINGS_PATH=/tmp/prefect/logging.yml
+      - UV_CACHE_DIR=/app/.uv-cache
       - RAG_QDRANT_TIMEOUT_SECONDS=${RAG_QDRANT_TIMEOUT_SECONDS:-20}
       - RAG_QDRANT_RETRIEVAL_ATTEMPTS=${RAG_QDRANT_RETRIEVAL_ATTEMPTS:-2}
       - RAG_EMBEDDING_TIMEOUT_SECONDS=${RAG_EMBEDDING_TIMEOUT_SECONDS:-30}
