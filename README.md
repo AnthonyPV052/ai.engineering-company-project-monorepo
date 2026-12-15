@@ -258,7 +258,8 @@ brasaland-digital/
 
 ```bash
 # 1. Clone and enter
-git clone (https://github.com/AnthonyPV052/ai.engineering-company-project-monorepo)
+git clone https://github.com/AnthonyPV052/ai.engineering-company-project-monorepo
+cd ai.engineering-company-project-monorepo
 
 # 2. Configure environment
 cp .env.example .env
